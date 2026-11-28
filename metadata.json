@@ -1,0 +1,6 @@
+{
+  "name": "Harmony Interior",
+  "description": "Katalog produk blinds & tirai kantor, galeri portofolio pemasangan, serta spesifikasi teknis bahan fabric Harmony Interior.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

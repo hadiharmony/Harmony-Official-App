@@ -1,0 +1,280 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Core Security Primitives
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'xanmori86@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStringList(arr, maxLen) {
+      return arr is list &&
+        arr.size() <= maxLen &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 120));
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Synchronized with firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+        'name', 'category', 'shortDescription', 'description', 'priceFrom',
+        'unit', 'leadTime', 'highlights', 'compatibleFabricTypes', 'imageUrl',
+        'visualVariant', 'published', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'category', 'shortDescription', 'description', 'priceFrom',
+        'unit', 'leadTime', 'highlights', 'compatibleFabricTypes', 'imageUrl',
+        'visualVariant', 'published', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+      data.shortDescription is string && data.shortDescription.size() >= 1 && data.shortDescription.size() <= 260 &&
+      data.description is string && data.description.size() >= 1 && data.description.size() <= 3000 &&
+      data.priceFrom is number && data.priceFrom >= 0 && data.priceFrom <= 100000000 &&
+      data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+      data.leadTime is string && data.leadTime.size() >= 1 && data.leadTime.size() <= 80 &&
+      isStringList(data.highlights, 10) &&
+      isStringList(data.compatibleFabricTypes, 10) &&
+      data.imageUrl is string && data.imageUrl.size() <= 350000 &&
+      data.visualVariant is string && data.visualVariant.size() <= 40 && data.visualVariant in [
+        'roller', 'vertical', 'horizontal', 'wooden',
+        'magnetic-screen', 'wallpaper', 'glass-film', 'custom'
+      ] &&
+      data.published is bool &&
+      isValidId(data.ownerId) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioItem(data) {
+      return data.keys().hasAll([
+        'productId', 'title', 'clientName', 'location', 'caption',
+        'fabricUsed', 'year', 'imageUrl', 'published', 'ownerId',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'productId', 'title', 'clientName', 'location', 'caption',
+        'fabricUsed', 'year', 'imageUrl', 'published', 'ownerId',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.productId) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+      data.clientName is string && data.clientName.size() <= 120 &&
+      data.location is string && data.location.size() <= 120 &&
+      data.caption is string && data.caption.size() <= 600 &&
+      data.fabricUsed is string && data.fabricUsed.size() <= 120 &&
+      data.year is string && data.year.size() <= 10 &&
+      data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 350000 &&
+      data.published is bool &&
+      isValidId(data.ownerId) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidFabricSpecs(specs) {
+      return specs is map &&
+      specs.keys().hasAll([
+        'composition', 'thickness', 'weight', 'lightBlockage',
+        'opennessFactor', 'maxWidth', 'uvProtection', 'fireRetardant', 'care'
+      ]) &&
+      specs.keys().hasOnly([
+        'composition', 'thickness', 'weight', 'lightBlockage',
+        'opennessFactor', 'maxWidth', 'uvProtection', 'fireRetardant', 'care'
+      ]) &&
+      specs.composition is string && specs.composition.size() <= 160 &&
+      specs.thickness is string && specs.thickness.size() <= 40 &&
+      specs.weight is string && specs.weight.size() <= 40 &&
+      specs.lightBlockage is string && specs.lightBlockage.size() <= 40 &&
+      specs.opennessFactor is string && specs.opennessFactor.size() <= 40 &&
+      specs.maxWidth is string && specs.maxWidth.size() <= 40 &&
+      specs.uvProtection is string && specs.uvProtection.size() <= 40 &&
+      specs.fireRetardant is string && specs.fireRetardant.size() <= 60 &&
+      specs.care is string && specs.care.size() <= 140;
+    }
+
+    function isValidFabric(data) {
+      return data.keys().hasAll([
+        'name', 'code', 'category', 'description', 'pricePerSqm', 'unit',
+        'swatchColor', 'weavePattern', 'specs', 'compatibleProducts',
+        'imageUrl', 'published', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'code', 'category', 'description', 'pricePerSqm', 'unit',
+        'swatchColor', 'weavePattern', 'specs', 'compatibleProducts',
+        'imageUrl', 'published', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.code is string && data.code.size() >= 1 && data.code.size() <= 40 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+      data.description is string && data.description.size() >= 1 && data.description.size() <= 2000 &&
+      data.pricePerSqm is number && data.pricePerSqm >= 0 && data.pricePerSqm <= 100000000 &&
+      data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 30 &&
+      data.swatchColor is string && data.swatchColor.size() == 7 && data.swatchColor.matches('^#[0-9a-fA-F]{6}$') &&
+      data.weavePattern is string && data.weavePattern.size() <= 40 && data.weavePattern in [
+        'dimout', 'semi-blackout', 'blackout', 'solar-screen', 'wood-grain', 'mesh', 'linen'
+      ] &&
+      isValidFabricSpecs(data.specs) &&
+      isStringList(data.compatibleProducts, 12) &&
+      data.imageUrl is string && data.imageUrl.size() <= 350000 &&
+      data.published is bool &&
+      isValidId(data.ownerId) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+      isValidId(data.uid) &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 200 &&
+      data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isSignedIn() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'shortDescription', 'description', 'priceFrom',
+          'unit', 'leadTime', 'highlights', 'compatibleFabricTypes', 'imageUrl',
+          'visualVariant', 'published', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(productId) && isAdmin();
+    }
+
+    match /portfolioItems/{photoId} {
+      allow get: if isValidId(photoId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(photoId) &&
+        isValidPortfolioItem(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        existsAfter(/databases/$(database)/documents/products/$(incoming().productId));
+
+      allow update: if isSignedIn() &&
+        isValidId(photoId) &&
+        isValidPortfolioItem(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().productId == existing().productId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'clientName', 'location', 'caption',
+          'fabricUsed', 'year', 'imageUrl', 'published', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(photoId) && isAdmin();
+    }
+
+    match /fabrics/{fabricId} {
+      allow get: if isValidId(fabricId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(fabricId) &&
+        isValidFabric(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isSignedIn() &&
+        isValidId(fabricId) &&
+        isValidFabric(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'code', 'category', 'description', 'pricePerSqm', 'unit',
+          'swatchColor', 'weavePattern', 'specs', 'compatibleProducts',
+          'imageUrl', 'published', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(fabricId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == adminUid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+
+      allow update: if isSignedIn() &&
+        isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email']) &&
+        isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(adminUid) && isAdmin();
+    }
+  }
+}

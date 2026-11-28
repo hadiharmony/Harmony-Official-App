@@ -1,0 +1,342 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product offered by Harmony Interior such as Roller Blinds, Vertical Blinds, Horizontal Blinds, Wooden Blinds, Kasa Nyamuk Magnetic, Wallpaper, and Sticker Kaca.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the window covering or interior product."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Product category classification."
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260,
+          "description": "Brief editorial summary displayed on catalog cards."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000,
+          "description": "Complete product description, recommended office applications, and operating mechanism details."
+        },
+        "priceFrom": {
+          "type": "number",
+          "description": "Starting price in IDR."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Pricing unit such as m2, m1, roll, or set."
+        },
+        "leadTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Estimated production and installation lead time."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 10 key product highlights."
+        },
+        "compatibleFabricTypes": {
+          "type": "array",
+          "description": "Up to 10 compatible fabric or material types."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000,
+          "description": "Primary product photo URL, local asset path, or compressed image data URL."
+        },
+        "visualVariant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "enum": ["roller", "vertical", "horizontal", "wooden", "magnetic-screen", "wallpaper", "glass-film", "custom"],
+          "description": "Fallback architectural illustration variant."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the product is publicly visible in the catalog."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin user who created the product."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of product creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "shortDescription",
+        "description",
+        "priceFrom",
+        "unit",
+        "leadTime",
+        "highlights",
+        "compatibleFabricTypes",
+        "imageUrl",
+        "visualVariant",
+        "published",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioItem": {
+      "title": "PortfolioItem",
+      "description": "Installation photo and project metadata linked to a specific catalog product.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced product document ID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Project title or room description."
+        },
+        "clientName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Client or building name."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Installation city or business district."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Notes on installation details and lighting results."
+        },
+        "fabricUsed": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Fabric or finish used in the installation."
+        },
+        "year": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Installation year."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 350000,
+          "description": "Portfolio photograph URL, local asset path, or compressed data URL."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the portfolio photo is publicly visible."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who uploaded the portfolio entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "productId",
+        "title",
+        "clientName",
+        "location",
+        "caption",
+        "fabricUsed",
+        "year",
+        "imageUrl",
+        "published",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Fabric": {
+      "title": "Fabric",
+      "description": "Window covering fabric or material option with technical specifications and pricing.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Fabric series name."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Internal catalog code."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Fabric classification such as Dim Out, Semi Blackout, Blackout, or Solar Screen."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Material characteristics and ideal office room use cases."
+        },
+        "pricePerSqm": {
+          "type": "number",
+          "description": "Material price per unit in IDR."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Pricing unit such as m2."
+        },
+        "swatchColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex color code for visual swatch rendering."
+        },
+        "weavePattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "enum": ["dimout", "semi-blackout", "blackout", "solar-screen", "wood-grain", "mesh", "linen"],
+          "description": "Material texture rendering preset."
+        },
+        "specs": {
+          "type": "object",
+          "description": "Structured technical specification map (composition, thickness, weight, lightBlockage, opennessFactor, maxWidth, uvProtection, fireRetardant, care)."
+        },
+        "compatibleProducts": {
+          "type": "array",
+          "description": "Up to 12 compatible product names."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000,
+          "description": "Optional macro texture image URL or compressed data URL."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the fabric is publicly visible."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created the fabric record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "name",
+        "code",
+        "category",
+        "description",
+        "pricePerSqm",
+        "unit",
+        "swatchColor",
+        "weavePattern",
+        "specs",
+        "compatibleProducts",
+        "imageUrl",
+        "published",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin record granting catalog management privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable catalog of Harmony Interior office blinds, curtains, screens, wallpaper, and glass films; writable only by verified admins."
+    },
+    "/portfolioItems/{photoId}": {
+      "schema": { "$ref": "#/entities/PortfolioItem" },
+      "description": "Installation portfolio gallery photographs linked to catalog products; publicly readable when published, writable only by verified admins."
+    },
+    "/fabrics/{fabricId}": {
+      "schema": { "$ref": "#/entities/Fabric" },
+      "description": "Fabric and material technical specification catalog (Dim Out, Semi Blackout, Blackout, Solar Screen, etc.); publicly readable when published, writable only by verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Restricted collection of authorized catalog administrators."
+    }
+  }
+}
